@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, field_validator
-from datetime import datetime, timezone
-from typing import Optional, List
+from datetime import datetime
+from typing import Optional
 from decimal import Decimal
 
 from .models import TransactionType, TransactionCategory
@@ -41,7 +41,7 @@ class UserBase(BaseModel):
     username: str = Field(..., min_length=3, max_length=100)
     fullname: Optional[str] = Field(default = None, max_length=255)
 
-def UserCreate(UserBase):
+class UserCreate(UserBase):
     password: str = Field(..., min_length=8, max_length=100)
 
 class UserResponse(UserBase):

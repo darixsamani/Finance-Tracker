@@ -2,7 +2,7 @@ from sqlmodel import SQLModel, create_engine, Session
 from app.config import settings
 
 engine = create_engine(
-    settings.database_url,
+    settings.DATABASE_URL,
     echo=True # Set to False in production
 )
 
