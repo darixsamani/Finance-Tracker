@@ -25,6 +25,7 @@ class TransactionCategory(str, Enum):
     SHOPPING = "shopping"
     OTHER_EXPENSE = "other_expense"
 
+
 class User(SQLModel, table=True):
     __tablename__ = "users"
     

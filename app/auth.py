@@ -4,7 +4,7 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 from fastapi import HTTPException, status, Depends
 from fastapi.security import OAuth2PasswordBearer
-from sqlmodel import Session
+from sqlmodel import Session, select
 from app.config import settings
 from app.database import get_session
 from app.models import User
@@ -14,7 +14,7 @@ from app.schemas import TokenData
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # Token scheme
-security = OAuth2PasswordBearer(toeknUrl="/auth/login")
+security = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain password against its hash."""
@@ -59,7 +59,9 @@ def verify_token(token: str) -> TokenData:
 
 def authenticate_user(session: Session, username: str, password: str) -> Optional[User]:
     """Authenticate user with username and password."""
-    user = session.query(User).filter(User.username == username).first()
+    statement = select(User).where(User.username == username)
+    user = session.exec(statement).first()
+    
     if not user:
         return None
     if not verify_password(password, user.hashed_password):
@@ -74,8 +76,9 @@ def get_current_user(token: str = Depends(security), session: Session = Depends(
         headers={"WWW-Authenticate": "Bearer"},
     )
     
-    token_data = verify_token(token.credentials)
-    user = session.query(User).filter(User.id == token_data.user_id).first()
+    token_data = verify_token(token)
+    statement = select(User).where(User.id == token_data.user_id)
+    user = session.exec(statement).first()
     
     if user is None:
         raise credentials_exception
